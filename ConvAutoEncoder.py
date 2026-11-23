@@ -7,8 +7,7 @@ import torch.nn as nn
 from torch import optim
 import time
 
-from test_and_visualize_model import test_and_visalize
-from set_seed import set_seed
+from test_and_visualize_model import evaluate_and_visualize_reconstr
 
 # CNN class
 class ConvAutoEncoder(nn.Module):
@@ -16,63 +15,63 @@ class ConvAutoEncoder(nn.Module):
         super().__init__()
         # encoder
         self.encoder_cnn = nn.Sequential(
-            # Layer 1 3 -> 32 | 224 -> 112
-            nn.Conv2d(3, 32, kernel_size=3, padding=1),
-            nn.BatchNorm2d(32),
-            nn.ReLU(inplace=True),
-            nn.MaxPool2d(2, 2), 
-            # Layer 2 32 -> 64 | 112 -> 56
-            nn.Conv2d(32, 64, kernel_size=3, padding=1),
+            # Layer 1 3 -> 64 | 224 -> 112
+            nn.Conv2d(in_channels, 64, kernel_size=3, padding=1),
             nn.BatchNorm2d(64),
             nn.ReLU(inplace=True),
             nn.MaxPool2d(2, 2),
-            # Layer 3 64 -> 128 | 56 -> 28
+            # Layer 2 64 -> 128 | 112 -> 56
             nn.Conv2d(64, 128, kernel_size=3, padding=1),
             nn.BatchNorm2d(128),
             nn.ReLU(inplace=True),
             nn.MaxPool2d(2, 2),
-            # Layer 4 128 -> 256 | 28 -> 14
+            # Layer 3 128 -> 256 | 56 -> 28
             nn.Conv2d(128, 256, kernel_size=3, padding=1),
             nn.BatchNorm2d(256),
             nn.ReLU(inplace=True),
             nn.MaxPool2d(2, 2),
-            # Output dimensions 256 x 14 x 14
+            # Layer 4 256 -> 512 | 28 -> 14
+            nn.Conv2d(256, 512, kernel_size=3, padding=1),
+            nn.BatchNorm2d(512),
+            nn.ReLU(inplace=True),
+            nn.MaxPool2d(2, 2)
+            # Output dimensions 512 x 14 x 14
         )
         # compressing to latent_dim
-        self.flatten_dim = 256*14*14
+        self.flatten_dim = 512*14*14
         self.to_latent = nn.Sequential(
             nn.Flatten(),
-            nn.Linear(self.flatten_dim, 256),
+            nn.Linear(self.flatten_dim, 512),
             nn.ReLU(inplace=True),
-            nn.Linear(256, latent_dim)
+            nn.Linear(512, latent_dim)
         )
         # expand from latent_dim
         self.from_latent = nn.Sequential(
-            nn.Linear(latent_dim, 256),
+            nn.Linear(latent_dim, 512),
             nn.ReLU(inplace=True),
-            nn.Linear(256, self.flatten_dim),
+            nn.Linear(512, self.flatten_dim),
             nn.ReLU(inplace=True)
         )
         # decoder
         self.decoder_cnn = nn.Sequential(
             # 14 -> 28
             nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
+            nn.Conv2d(512, 256, kernel_size=3, padding=1),
+            nn.BatchNorm2d(256),
+            nn.ReLU(inplace=True),
+            # 28 -> 56
+            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
             nn.Conv2d(256, 128, kernel_size=3, padding=1),
             nn.BatchNorm2d(128),
             nn.ReLU(inplace=True),
-            # 28 -> 56
+            # 56 -> 112
             nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
             nn.Conv2d(128, 64, kernel_size=3, padding=1),
             nn.BatchNorm2d(64),
             nn.ReLU(inplace=True),
-            # 56 -> 112
-            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
-            nn.Conv2d(64, 32, kernel_size=3, padding=1),
-            nn.BatchNorm2d(32),
-            nn.ReLU(inplace=True),
             # 112 -> 224
             nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
-            nn.Conv2d(32, in_channels, kernel_size=3, padding=1),
+            nn.Conv2d(64, in_channels, kernel_size=3, padding=1),
             nn.Sigmoid(),
         )
     # encode method 
@@ -82,7 +81,7 @@ class ConvAutoEncoder(nn.Module):
     # decode method 
     def decode(self, z):
         h = self.from_latent(z)
-        h = h.view(-1, 256, 14, 14)
+        h = h.view(-1, 512, 14, 14)
         return self.decoder_cnn(h)
     # forward method
     def forward(self, x):
@@ -92,8 +91,6 @@ class ConvAutoEncoder(nn.Module):
 
 if __name__ == '__main__':
 
-# seed setting
-    set_seed()
     # used hardware check
     hardware = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Training using: {hardware}")
@@ -141,7 +138,7 @@ if __name__ == '__main__':
     class_count = len(train_dataset.classes)
     print(f"Number of classes {class_count}: {train_dataset.classes}")
 
-    latent_dim = 64
+    latent_dim = 512
 
     weigths_path = f"best_AE_{latent_dim}_weights.pth"
 
@@ -219,4 +216,4 @@ if __name__ == '__main__':
         raise ValueError("Invalid selection!")
 
     # test phase
-    test_and_visalize(model=model, test_loader=test_loader, test_dataset=test_dataset, hardware=hardware, class_count=class_count, model_name="Conv Auto Encoder")
+    evaluate_and_visualize_reconstr(model=model, test_loader=test_loader, test_dataset=test_dataset, hardware=hardware, num_classes_to_show=6, samples_per_class=1, model_name="Conv Auto Encoder")
