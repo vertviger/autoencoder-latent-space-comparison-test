@@ -1,0 +1,15 @@
+# Ignore datasets
+dataset/
+dataset_logos_split/
+
+# Ignore trained model weights / checkpoints
+# *.pth
+*.pt
+
+# Python build and cache files
+__pycache__/
+*.py[cod]
+
+# IDE settings
+.vscode/
+.idea/
