@@ -10,6 +10,19 @@ def extract_reconstruction(model_output):
         return model_output[0]
     return model_output
 
+# universal unpacking funciton
+def unpack_model_output(model_output):
+    if isinstance(model_output, (tuple, list)) and len(model_output) >= 3:
+        recon, mu, logvar = model_output[0], model_output[1], model_output[2]
+        std = torch.exp(0.5 * logvar)
+        return recon, mu, std
+    if isinstance(model_output, (tuple, list)):
+        recon = model_output[0]
+        z = model_output[-1] if len(model_output) > 1 else None
+        return recon, z, None
+    return model_output, None, None 
+
+
 def evaluate_and_visualize_reconstr(
         model, 
         test_loader, 
@@ -36,12 +49,23 @@ def evaluate_and_visualize_reconstr(
         selected_classes = available_classes[:n_select]
     collected = {c: [] for c in selected_classes}
 
+    latent_points = []
+    latent_stds = [] 
+    all_labels = []
+
     with torch.no_grad():
         for images, labels in test_loader: 
             images = images.to(hardware)
-            recon = extract_reconstruction(model(images))
+            recon, z_pt, z_std = unpack_model_output(model(images))
+
             total_squared_error += criterion(recon, images).item()
             total_elements += images.numel()
+
+            if z_pt is not None:
+                latent_points.append(z_pt.cpu().numpy())
+                if z_std is not None:
+                    latent_stds.append(z_std.cpu().numpy())
+                all_labels.append(labels.numpy())
 
             for img, lbl in zip(images, labels):
                 c = lbl.item()
@@ -59,7 +83,7 @@ def evaluate_and_visualize_reconstr(
 
     if not plot_items:
         print("No test samples to display")
-        return
+        return [], [], []
 
     originals_batch = torch.stack([item[1] for item in plot_items]).to(hardware)
     with torch.no_grad():
@@ -103,3 +127,5 @@ def evaluate_and_visualize_reconstr(
         plt.suptitle(f"{model_name} - Generated samples", fontsize = 9)
         plt.tight_layout()
         plt.show()
+
+    return latent_points, latent_stds, all_labels
