@@ -8,6 +8,7 @@ from torch import optim
 import time
 
 from test_and_visualize_model import evaluate_and_visualize_reconstr
+from visualize_latent_space import visualize_latent_space_2d
 
 # CNN class
 class ConvAutoEncoder(nn.Module):
@@ -138,7 +139,7 @@ if __name__ == '__main__':
     class_count = len(train_dataset.classes)
     print(f"Number of classes {class_count}: {train_dataset.classes}")
 
-    latent_dim = 512
+    latent_dim = 64
 
     weigths_path = f"best_AE_{latent_dim}_weights.pth"
 
@@ -216,4 +217,5 @@ if __name__ == '__main__':
         raise ValueError("Invalid selection!")
 
     # test phase
-    evaluate_and_visualize_reconstr(model=model, test_loader=test_loader, test_dataset=test_dataset, hardware=hardware, num_classes_to_show=6, samples_per_class=1, model_name="Conv Auto Encoder")
+    latent_points, latent_stds, all_labels = evaluate_and_visualize_reconstr(model=model, test_loader=test_loader, test_dataset=test_dataset, hardware=hardware, num_classes_to_show=6, samples_per_class=1, num_generated_samples=6, model_name="Convolutional Auto Encoder")
+    visualize_latent_space_2d(latent_points, latent_stds, all_labels, model_name="Convolutional Auto Encoder") 
