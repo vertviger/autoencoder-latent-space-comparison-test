@@ -4,6 +4,12 @@ import torch
 import torch.nn as nn 
 import random
 
+# suport for both models output types
+def extract_reconstruction(model_output):
+    if isinstance(model_output, (tuple, list)):
+        return model_output[0]
+    return model_output
+
 def evaluate_and_visualize_reconstr(
         model, 
         test_loader, 
@@ -12,6 +18,7 @@ def evaluate_and_visualize_reconstr(
         num_classes_to_show = 6, 
         samples_per_class = 1, 
         random_classes = True,
+        num_generated_samples = 6,
         model_name = "ConvAutoEncoder"
 ):
     start_time = time.perf_counter()
@@ -32,7 +39,7 @@ def evaluate_and_visualize_reconstr(
     with torch.no_grad():
         for images, labels in test_loader: 
             images = images.to(hardware)
-            recon, _z = model(images)
+            recon = extract_reconstruction(model(images))
             total_squared_error += criterion(recon, images).item()
             total_elements += images.numel()
 
@@ -56,8 +63,7 @@ def evaluate_and_visualize_reconstr(
 
     originals_batch = torch.stack([item[1] for item in plot_items]).to(hardware)
     with torch.no_grad():
-        recons_batch, _z = model(originals_batch)
-    recons_batch = recons_batch.cpu()
+        recons_batch = extract_reconstruction(model(originals_batch)).cpu()
 
     n_cols = len(plot_items)
     fig, axes = plt.subplots(2, n_cols, figsize=(3.2*n_cols, 6.2))
@@ -81,3 +87,19 @@ def evaluate_and_visualize_reconstr(
     )
     plt.tight_layout()
     plt.show()
+
+    is_vae_name = any(tag in model_name.lower() for tag in ("vae", "var"))
+    if is_vae_name and hasattr(model, "sample") and num_generated_samples > 0:
+        with torch.no_grad():
+            gen_batch = model.sample(num_generated_samples, hardware).cpu().clamp(0.0, 1.0)
+        gen_cols = gen_batch.size(0)
+        fig_gen, axes_gen = plt.subplots(1, gen_cols, figsize=(3.0*gen_cols, 3.3))
+        if gen_cols == 1:
+            axes_gen = [axes_gen]
+        for i in range(gen_cols):
+            axes_gen[i].imshow(gen_batch[i].permute(1, 2, 0).numpy())
+            axes_gen[i].set_title(f"Prior Sample #{i + 1}", fontsize=9)
+            axes_gen[i].axis("off")
+        plt.suptitle(f"{model_name} - Generated samples", fontsize = 9)
+        plt.tight_layout()
+        plt.show()
