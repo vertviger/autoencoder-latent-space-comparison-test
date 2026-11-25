@@ -98,20 +98,15 @@ if __name__ == '__main__':
     # images transformations
     transform_tran_img = transforms.Compose([
         transforms.Resize((224, 224)), 
-        # transforms.RandomHorizontalFlip(p=0.5),
-        # transforms.RandomRotation(degrees=10),
-        # transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2),
         transforms.ToTensor(),
-        # transforms.Normalize(mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225])
     ])
 
     transform_valid_img = transforms.Compose([
         transforms.Resize((224, 224)), 
         transforms.ToTensor(),
-        # transforms.Normalize(mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225])
     ])
 
-    dataset_dir = "./dataset_logos_split"
+    dataset_dir = "./dataset"
     train_dataset = torchvision.datasets.ImageFolder(os.path.join(dataset_dir, "train"), transform = transform_tran_img)
     valid_dataset = torchvision.datasets.ImageFolder(os.path.join(dataset_dir, "valid"), transform= transform_valid_img)
     test_dataset = torchvision.datasets.ImageFolder(os.path.join(dataset_dir, "test"), transform= transform_valid_img)
@@ -217,5 +212,5 @@ if __name__ == '__main__':
         raise ValueError("Invalid selection!")
 
     # test phase
-    latent_points, latent_stds, all_labels = evaluate_and_visualize_reconstr(model=model, test_loader=test_loader, test_dataset=test_dataset, hardware=hardware, num_classes_to_show=6, samples_per_class=1, num_generated_samples=6, model_name="Convolutional Auto Encoder")
-    visualize_latent_space_2d(latent_points, latent_stds, all_labels, model_name="Convolutional Auto Encoder") 
+    latent_points, latent_stds, all_labels = evaluate_and_visualize_reconstr(model=model, test_loader=test_loader, test_dataset=test_dataset, hardware=hardware, num_classes_to_show=6, samples_per_class=1, num_generated_samples=6, model_name="Conventional Auto Encoder")
+    visualize_latent_space_2d(latent_points, latent_stds, all_labels, model_name="Conventional Auto Encoder") 

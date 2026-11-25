@@ -131,7 +131,7 @@ if __name__ == '__main__':
         transforms.ToTensor(),
     ])
 
-    dataset_dir = "./dataset_logos_split"
+    dataset_dir = "./dataset"
     train_dataset = torchvision.datasets.ImageFolder(os.path.join(dataset_dir, "train"), transform = transform_tran_img)
     valid_dataset = torchvision.datasets.ImageFolder(os.path.join(dataset_dir, "valid"), transform= transform_valid_img)
     test_dataset = torchvision.datasets.ImageFolder(os.path.join(dataset_dir, "test"), transform= transform_valid_img)
@@ -159,8 +159,8 @@ if __name__ == '__main__':
     class_count = len(train_dataset.classes)
     print(f"Number of classes {class_count}: {train_dataset.classes}")
 
-    latent_dim = 64
-    beta = 1e-3
+    latent_dim = 4
+    beta = 1e-4
     weigths_path = f"best_VAE_{latent_dim}_weights.pth"
 
     model = VarAutoEncoder(latent_dim=latent_dim).to(hardware)
