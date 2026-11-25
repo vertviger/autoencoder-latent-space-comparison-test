@@ -23,7 +23,7 @@ def visualize_latent_space_2d(latent_points, latent_stds, all_labels, model_name
             scale = np.std(coords) / max(np.std(z_all), 1e-6)
             for (x, y), r in zip(coords, stds*scale):
                 ax_lat.add_patch(
-                    Ellipse((x, y), width = 2*r, height = 2*r, color="gray", alpha=0.01)
+                    Ellipse((x, y), width = 2*r, height = 2*r, color="gray", alpha=0.025)
                 )
         ax_lat.set_title(f"{model_name} - 2D latent space")
         ax_lat.grid(True, alpha=0.3)

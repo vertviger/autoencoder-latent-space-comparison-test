@@ -122,7 +122,7 @@ def evaluate_and_visualize_reconstr(
             axes_gen = [axes_gen]
         for i in range(gen_cols):
             axes_gen[i].imshow(gen_batch[i].permute(1, 2, 0).numpy())
-            axes_gen[i].set_title(f"Prior Sample #{i + 1}", fontsize=9)
+            axes_gen[i].set_title(f"Generated Sample #{i + 1}", fontsize=9)
             axes_gen[i].axis("off")
         plt.suptitle(f"{model_name} - Generated samples", fontsize = 9)
         plt.tight_layout()
