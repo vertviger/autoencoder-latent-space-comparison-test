@@ -16,8 +16,6 @@ A PyTorch implementation comparing a **Convolutional Autoencoder** and a **Convo
 │   ├── train/
 │   ├── valid/
 │   └── test/
-├── best_AE_64_weights.pth          # Saved AE checkpoint
-└── best_VAE_64_weights.pth         # Saved VAE checkpoint
 ```
 
 ---
