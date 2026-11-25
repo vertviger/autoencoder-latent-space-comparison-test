@@ -1,6 +1,4 @@
 # Ignore datasets
-dataset/
-dataset_logos_split/
 
 # Ignore trained model weights / checkpoints
 # *.pth
