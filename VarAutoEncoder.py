@@ -8,6 +8,7 @@ from torch import optim
 import time
 import torch.nn.functional as Functional
 
+from show_vae_transition import interpolate_between_images
 from test_and_visualize_model import evaluate_and_visualize_reconstr
 from visualize_latent_space import visualize_latent_space_2d
 
@@ -159,7 +160,7 @@ if __name__ == '__main__':
     class_count = len(train_dataset.classes)
     print(f"Number of classes {class_count}: {train_dataset.classes}")
 
-    latent_dim = 4
+    latent_dim = 16
     beta = 1e-4
     weigths_path = f"best_VAE_{latent_dim}_weights.pth"
 
@@ -249,3 +250,20 @@ if __name__ == '__main__':
     # test phase
     latent_points, latent_stds, all_labels = evaluate_and_visualize_reconstr(model=model, test_loader=test_loader, test_dataset=test_dataset, hardware=hardware, num_classes_to_show=6, samples_per_class=1, num_generated_samples=6, model_name="Variational Auto Encoder")
     visualize_latent_space_2d(latent_points, latent_stds, all_labels, model_name="Variational Auto Encoder") 
+
+    idx_a = 0
+    idx_b = len(test_dataset) - 1
+    
+    img_a, lbl_a = test_dataset[idx_a]
+    img_b, lbl_b = test_dataset[idx_b]
+    
+    interpolate_between_images(
+        model=model,
+        img_start=img_a,
+        img_end=img_b,
+        device=hardware,
+        num_intermediate=6,
+        start_label=test_dataset.classes[lbl_a],
+        end_label=test_dataset.classes[lbl_b],
+        title=f"VAE (dim={latent_dim}) Latent Interpolation",
+    )
